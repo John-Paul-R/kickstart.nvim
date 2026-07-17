@@ -299,6 +299,18 @@ require('lazy').setup({
     -- Optional dependencies
     dependencies = { 'nvim-tree/nvim-web-devicons' },
   },
+  {
+    'Bishop-Fox/colorblocks.nvim',
+    config = function()
+      require('colorblocks').setup {
+        symbol = '███', --'v󱡕',
+        virt_text_pos = 'eol',
+        mode = 'fg',
+        --section = { 'S', '  ', 'The color is: ', 'H' },
+        -- filetypes = { 'lua', 'css', 'configuration', 'javascript', 'typescript', 'all', '*' },
+      }
+    end,
+  },
   -- Here is a more advanced example where we pass configuration
   -- options to `gitsigns.nvim`. This is equivalent to the following Lua:
   --    require('gitsigns').setup({ ... })
