@@ -84,6 +84,12 @@ I hope you enjoy your Neovim journey,
 P.S. You can delete this when you're done too. It's your config now! :)
 --]]
 
+vim.opt.tabstop = 4 -- A TAB character in the file counts for 4 spaces
+vim.opt.shiftwidth = 4 -- Amount of space to use for each step of autoindent
+vim.opt.softtabstop = 4 -- Backspace and Tab keys work as 4 spaces
+vim.opt.expandtab = true -- Use spaces instead of tabs
+vim.opt.filetype.indent = true -- Enable filetype-specific indentation (recommended)
+
 -- Set <space> as the leader key
 -- See `:help mapleader`
 --  NOTE: Must happen before plugins are loaded (otherwise wrong leader will be used)
