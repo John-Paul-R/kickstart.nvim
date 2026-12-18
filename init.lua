@@ -1217,6 +1217,27 @@ require('lazy').setup({
   { -- Color nested brackets/tags by depth
     'HiPhish/rainbow-delimiters.nvim',
     submodules = false, -- only used for the plugin's own development
+    init = function()
+      local groups = {
+        'RainbowDelimiterYellow',
+        'RainbowDelimiterCyan',
+        'RainbowDelimiterViolet',
+        'RainbowDelimiterBlue',
+      }
+      vim.g.rainbow_delimiters = { highlight = groups }
+
+      -- Colorschemes redefine these groups, so bold has to be re-added after each one loads
+      vim.api.nvim_create_autocmd('ColorScheme', {
+        group = vim.api.nvim_create_augroup('rainbow-delimiters-bold', { clear = true }),
+        callback = function()
+          for _, name in ipairs(groups) do
+            local hl = vim.api.nvim_get_hl(0, { name = name })
+            hl.bold = true
+            vim.api.nvim_set_hl(0, name, hl)
+          end
+        end,
+      })
+    end,
   },
 
   -- The following two comments only work if you have downloaded the kickstart repo, not just copy pasted the
