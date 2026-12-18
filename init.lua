@@ -549,6 +549,15 @@ require('lazy').setup({
   },
 
   {
+    'seblyng/roslyn.nvim',
+    ---@module 'roslyn.config'
+    ---@type RoslynNvimConfig
+    opts = {
+      -- your configuration comes here; leave empty for default settings
+    },
+  },
+
+  {
     'mistricky/codesnap.nvim',
     build = 'make',
     opts = {
@@ -1123,7 +1132,6 @@ require('lazy').setup({
       vim.cmd.colorscheme 'neopywal'
     end,
   },
-
   -- Highlight todo, notes, etc in comments
   { 'folke/todo-comments.nvim', event = 'VimEnter', dependencies = { 'nvim-lua/plenary.nvim' }, opts = { signs = false } },
 
