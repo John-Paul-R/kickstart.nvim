@@ -1118,6 +1118,7 @@ require('lazy').setup({
       require('neopywal').setup {
         use_wallust = true,
         colorscheme_file = '/home/johnp/.cache/wallust/colors_neopywal.vim',
+        plugins = { rainbow = true },
       }
       vim.cmd.colorscheme 'neopywal'
     end,
@@ -1204,6 +1205,10 @@ require('lazy').setup({
       --    - Show your current context: https://github.com/nvim-treesitter/nvim-treesitter-context
       --    - Treesitter + textobjects: https://github.com/nvim-treesitter/nvim-treesitter-textobjects
     end,
+  },
+  { -- Color nested brackets/tags by depth
+    'HiPhish/rainbow-delimiters.nvim',
+    submodules = false, -- only used for the plugin's own development
   },
 
   -- The following two comments only work if you have downloaded the kickstart repo, not just copy pasted the
