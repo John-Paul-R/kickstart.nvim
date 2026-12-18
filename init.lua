@@ -543,12 +543,6 @@ require('lazy').setup({
   },
 
   {
-    'pmizio/typescript-tools.nvim',
-    dependencies = { 'nvim-lua/plenary.nvim', 'neovim/nvim-lspconfig' },
-    opts = {},
-  },
-
-  {
     'seblyng/roslyn.nvim',
     ---@module 'roslyn.config'
     ---@type RoslynNvimConfig
@@ -714,8 +708,7 @@ require('lazy').setup({
       --  By default, Neovim doesn't support everything that is in the LSP specification.
       --  When you add nvim-cmp, luasnip, etc. Neovim now has *more* capabilities.
       --  So, we create new capabilities with nvim cmp, and then broadcast that to the servers.
-      local capabilities = vim.lsp.protocol.make_client_capabilities()
-      capabilities = vim.tbl_deep_extend('force', capabilities, require('cmp_nvim_lsp').default_capabilities())
+      vim.lsp.config('*', { capabilities = require('cmp_nvim_lsp').default_capabilities() })
 
       -- Enable the following language servers
       --  Feel free to add/remove any LSPs that you want here. They will automatically be installed.
@@ -734,9 +727,9 @@ require('lazy').setup({
         --tsserver = { enabled = false },
         --ts_ls = { enabled = false },
         denols = {
-          root_dir = require('lspconfig').util.root_pattern { 'deno.json', 'deno.jsonc' },
-          single_file_support = false,
-          settings = {},
+          -- Only attach inside Deno projects; vtsls handles all other TypeScript
+          root_markers = { 'deno.json', 'deno.jsonc' },
+          workspace_required = true,
         },
         vtsls = {
           -- explicitly add default filetypes, so that we can extend
@@ -775,58 +768,6 @@ require('lazy').setup({
                 variableTypes = { enabled = false },
               },
             },
-          },
-          keys = {
-            -- {
-            --   'gD',
-            --   function()
-            --     local params = vim.lsp.util.make_position_params()
-            --     LazyVim.lsp.execute {
-            --       command = 'typescript.goToSourceDefinition',
-            --       arguments = { params.textDocument.uri, params.position },
-            --       open = true,
-            --     }
-            --   end,
-            --   desc = 'Goto Source Definition',
-            -- },
-            -- {
-            --   'gR',
-            --   function()
-            --     LazyVim.lsp.execute {
-            --       command = 'typescript.findAllFileReferences',
-            --       arguments = { vim.uri_from_bufnr(0) },
-            --       open = true,
-            --     }
-            --   end,
-            --   desc = 'File References',
-            -- },
-            -- {
-            --   '<leader>co',
-            --   LazyVim.lsp.action['source.organizeImports'],
-            --   desc = 'Organize Imports',
-            -- },
-            -- {
-            --   '<leader>cM',
-            --   LazyVim.lsp.action['source.addMissingImports.ts'],
-            --   desc = 'Add missing imports',
-            -- },
-            -- {
-            --   '<leader>cu',
-            --   LazyVim.lsp.action['source.removeUnused.ts'],
-            --   desc = 'Remove unused imports',
-            -- },
-            -- {
-            --   '<leader>cD',
-            --   LazyVim.lsp.action['source.fixAll.ts'],
-            --   desc = 'Fix all diagnostics',
-            -- },
-            -- {
-            --   '<leader>cV',
-            --   function()
-            --     LazyVim.lsp.execute { command = 'typescript.selectTypeScriptVersion' }
-            --   end,
-            --   desc = 'Select TS workspace version',
-            -- },
           },
         },
 
@@ -881,17 +822,14 @@ require('lazy').setup({
       require('mason-tool-installer').setup { ensure_installed = ensure_installed }
 
       require('mason-lspconfig').setup {
-        handlers = {
-          function(server_name)
-            local server = servers[server_name] or {}
-            -- This handles overriding only values explicitly passed
-            -- by the server configuration above. Useful when disabling
-            -- certain features of an LSP (for example, turning off formatting for tsserver)
-            server.capabilities = vim.tbl_deep_extend('force', {}, capabilities, server.capabilities or {})
-            require('lspconfig')[server_name].setup(server)
-          end,
-        },
+        -- Only start servers listed in `servers`, not every tool Mason has installed
+        automatic_enable = false,
       }
+
+      for name, server in pairs(servers) do
+        vim.lsp.config(name, server)
+        vim.lsp.enable(name)
+      end
     end,
   },
 
